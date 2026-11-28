@@ -32,6 +32,15 @@
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     eye: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
     eyeoff: '<path d="M3 3l18 18M10.6 5.7A9.6 9.6 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a17 17 0 0 1-3.3 4M6.6 7.3A16.4 16.4 0 0 0 2 12s3.5 6.5 10 6.5c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 3.7"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+    download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+    upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    gauge: '<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.2" fill="currentColor"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
     arrows: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
   };
   const icon = (name, size) =>
@@ -41,7 +50,38 @@
     Makanan: 'food', Transportasi: 'bus', Sekolah: 'book', Hiburan: 'music', Belanja: 'bag',
     'Pulsa & Data': 'phone', Tabungan: 'piggy', 'Uang saku': 'wallet', 'Gaji / Part-time': 'briefcase', Hadiah: 'gift',
   };
+  const CAT_COLOR = {
+    Makanan: '#F2711C', Transportasi: '#1B9AF7', Sekolah: '#3550F5', Hiburan: '#E5398A', Belanja: '#D99A0B',
+    'Pulsa & Data': '#12A594', Tabungan: '#5FB41B', Lainnya: '#7B8699',
+    'Uang saku': '#16A56A', 'Gaji / Part-time': '#0E9F8E', Hadiah: '#E5398A',
+  };
+  const FALLBACK = ['#8B5CF6', '#06B6D4', '#EF4444', '#84CC16', '#F59E0B'];
+  /** Stable colour per category name (unknown/custom categories hash into a small fallback set). */
+  function catColor(cat) {
+    if (CAT_COLOR[cat]) return CAT_COLOR[cat];
+    let h = 0; for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return FALLBACK[h % FALLBACK.length];
+  }
+  const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const catStyle = (cat) => { const c = catColor(cat); return `--c:${c};--cb:${alpha(c, 0.14)}`; };
   const catIcon = (cat, type) => CAT_ICON[cat] || (type === 'income' ? 'down' : 'up');
+
+  /* ---------- confetti (goal reached) ---------- */
+  function confetti() {
+    if (g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const layer = document.createElement('div');
+    layer.className = 'confetti';
+    const colors = ['#2F5BFF', '#C8F169', '#F2711C', '#E5398A', '#12A594', '#FFC83D'];
+    for (let i = 0; i < 38; i++) {
+      const p = document.createElement('i');
+      const ang = (Math.random() * 140 - 70) * (Math.PI / 180);
+      const dist = 140 + Math.random() * 220;
+      p.style.cssText = `background:${colors[i % colors.length]};--x:${Math.sin(ang) * dist}px;--y:${-Math.cos(ang) * dist}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * 120}ms;${i % 3 ? '' : 'border-radius:50%'}`;
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 1700);
+  }
 
   /* ---------- toast ---------- */
   let toastTimer;
@@ -116,5 +156,5 @@
     });
   }
 
-  Saku.ui = { icon, catIcon, toast, openSheet, closeSheet, init, confirmDialog, bindConfirm };
+  Saku.ui = { icon, catIcon, catColor, catStyle, confetti, toast, openSheet, closeSheet, init, confirmDialog, bindConfirm };
 })(window);

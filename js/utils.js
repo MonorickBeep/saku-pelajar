@@ -98,6 +98,12 @@
     const [sy, sm, sd] = s.split('-').map(Number);
     return `${DAYS[new Date(sy, sm - 1, sd).getDay()]}, ${sd} ${MONTHS_SHORT[sm - 1]} ${sy}`;
   }
+  /** Whole days from today (local) until the given date; negative if it is in the past. */
+  function daysUntil(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    const [ty, tm, td] = today().split('-').map(Number);
+    return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
+  }
   function greeting() {
     const h = new Date().getHours();
     if (h < 11) return 'Selamat pagi';
@@ -119,6 +125,6 @@
   Saku.utils = {
     MAX_AMOUNT, MONTHS, MONTHS_SHORT, INCOME_CATS, EXPENSE_CATS,
     parseMoney, rupiah, compact, today, currentMonth, isValidDate, addMonths,
-    monthLabel, formatDate, dayLabel, greeting, percent, escapeHTML,
+    monthLabel, formatDate, dayLabel, daysUntil, greeting, percent, escapeHTML,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
