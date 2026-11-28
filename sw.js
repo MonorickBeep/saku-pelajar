@@ -1,10 +1,10 @@
 /* SAKU service worker — network-first for app files (so updates arrive), cache fallback for offline use.
  * Only caches same-origin GET requests. Finance data lives in localStorage and is never touched here. */
-const CACHE = 'saku-cache-v2';
+const CACHE = 'saku-cache-v3';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/utils.js', './js/store.js', './js/ui.js', './js/app.js',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './fonts/jakarta.woff2', './fonts/bricolage.woff2', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {
