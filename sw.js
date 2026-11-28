@@ -4,7 +4,7 @@ const CACHE = 'saku-cache-v3';
 const ASSETS = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './js/utils.js', './js/store.js', './js/ui.js', './js/app.js',
-  './fonts/jakarta.woff2', './fonts/bricolage.woff2', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
+  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {

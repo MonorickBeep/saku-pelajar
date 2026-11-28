@@ -3,14 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1b3f" id="themeColor">
-  <meta name="description" content="Catatan uang saku, anggaran, dan target tabungan pelajar.">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Catatan uang saku dan target tabungan pelajar.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <script>try{var t=(JSON.parse(localStorage.getItem('saku-prefs'))||{}).theme;if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="stylesheet" href="style.css">
   <title>Saku — Keuangan Pelajar</title>
 </head>
@@ -19,26 +16,26 @@
     <main id="main">
       <!-- ============ BERANDA ============ -->
       <section class="view active" id="view-home" aria-label="Beranda">
-        <header class="topbar">
-          <div class="brand"><span class="brand-mark">S</span><div class="brand-text"><small id="greetText">Halo</small><b id="greetName">pelajar</b></div></div>
-          <button class="avatar" data-action="profile" id="avatarBtn" aria-label="Pengaturan">P</button>
-        </header>
-
-        <div class="wallet">
-          <div class="wallet-top"><span>Total saldo</span><button class="eye-btn" data-action="toggle-balance" id="eyeBtn" aria-label="Sembunyikan saldo"></button></div>
-          <strong id="balance" class="balance">Rp0</strong>
-          <div class="wallet-meta">
-            <div class="wm in"><span class="wm-ic" data-ic="down"></span><div><small>Masuk · <span class="monthShort"></span></small><b id="wmIn">Rp0</b></div></div>
-            <div class="wm out"><span class="wm-ic" data-ic="up"></span><div><small>Keluar · <span class="monthShort"></span></small><b id="wmOut">Rp0</b></div></div>
+        <div class="hero">
+          <div class="hero-top">
+            <div class="brand"><span class="brand-mark">S</span><span>SAKU</span></div>
+            <button class="avatar" data-action="profile" id="avatarBtn" aria-label="Pengaturan">P</button>
           </div>
-          <div class="spark-wrap"><div class="spark-head"><span>Pengeluaran 14 hari terakhir</span><b id="sparkTotal"></b></div><div id="spark"></div></div>
+          <p class="hero-greet"><span id="greetText">Halo</span>, <b id="greetName">pelajar</b> 👋</p>
+          <div class="hero-balance">
+            <span class="hero-label">Total saldo</span>
+            <div class="balance-row">
+              <strong id="balance" class="balance">Rp0</strong>
+              <button class="eye-btn" data-action="toggle-balance" id="eyeBtn" aria-label="Sembunyikan saldo"></button>
+            </div>
+          </div>
         </div>
 
-        <div class="actions">
-          <button class="act-btn" data-action="add-tx" data-type="income"><span class="act-ic income" data-ic="down"></span><span>Pemasukan</span></button>
-          <button class="act-btn" data-action="add-tx" data-type="expense"><span class="act-ic expense" data-ic="up"></span><span>Pengeluaran</span></button>
-          <button class="act-btn" data-action="quick-save"><span class="act-ic save" data-ic="piggy"></span><span>Tabung</span></button>
-          <button class="act-btn" data-action="goto" data-view="report"><span class="act-ic report" data-ic="chart"></span><span>Laporan</span></button>
+        <div class="card quick-card">
+          <button class="quick" data-action="add-tx" data-type="income"><span class="quick-ic income" data-ic="down"></span><span>Pemasukan</span></button>
+          <button class="quick" data-action="add-tx" data-type="expense"><span class="quick-ic expense" data-ic="up"></span><span>Pengeluaran</span></button>
+          <button class="quick" data-action="quick-save"><span class="quick-ic save" data-ic="piggy"></span><span>Tabung</span></button>
+          <button class="quick" data-action="goto" data-view="report"><span class="quick-ic report" data-ic="chart"></span><span>Laporan</span></button>
         </div>
 
         <div class="section" id="homeAllowance"></div>
@@ -75,7 +72,7 @@
             <button class="chip" data-action="filter-type" data-value="expense">Keluar</button>
           </div>
           <select id="txMonth" class="select-sm" aria-label="Filter bulan"></select>
-          <button class="cat-pill" id="catPill" data-action="clear-cat" hidden></button>
+          <button class="chip active" id="catPill" data-action="clear-cat" hidden></button>
         </div>
         <div class="tx-summary" id="txSummary"></div>
         <div id="allList"></div>
@@ -83,7 +80,7 @@
 
       <!-- ============ TARGET ============ -->
       <section class="view" id="view-goals" aria-label="Target tabungan">
-        <header class="page-head with-btn"><div><h1>Target</h1><p>Sisihkan sedikit demi sedikit</p></div><button class="btn small primary" data-action="add-goal" id="addGoalBtn"></button></header>
+        <header class="page-head with-btn"><div><h1>Target tabungan</h1><p>Sisihkan sedikit demi sedikit</p></div><button class="btn small primary" data-action="add-goal" id="addGoalBtn"></button></header>
         <div id="goalsSummary"></div>
         <div id="goalList"></div>
       </section>
@@ -91,17 +88,17 @@
       <!-- ============ LAPORAN ============ -->
       <section class="view" id="view-report" aria-label="Laporan keuangan">
         <header class="page-head"><h1>Laporan</h1><p>Dihitung dari transaksi yang kamu catat</p></header>
-        <div class="total-card" id="reportTotals"></div>
+        <div class="card total-card" id="reportTotals"></div>
         <div class="month-stepper">
           <button class="step-btn" data-action="report-prev" aria-label="Bulan sebelumnya" id="prevMonth"></button>
           <strong id="reportMonthLabel">—</strong>
           <button class="step-btn" data-action="report-next" aria-label="Bulan berikutnya" id="nextMonth"></button>
         </div>
-        <div class="card report-month" id="reportMonth"></div>
+        <div class="card" id="reportMonth"></div>
         <div class="section"><div class="sec-head"><h2>Anggaran</h2><button class="link-btn" data-action="edit-budget">Atur</button></div><div class="card" id="reportBudget"></div></div>
-        <div class="section"><div class="sec-head"><h2>Masuk vs keluar</h2></div><div class="card" id="reportChart"></div></div>
+        <div class="section"><div class="sec-head"><h2>Pemasukan vs pengeluaran</h2></div><div class="card" id="reportChart"></div></div>
         <div class="section"><div class="sec-head"><h2>Pengeluaran harian</h2></div><div class="card" id="reportDaily"></div></div>
-        <div class="section"><div class="sec-head"><h2>Per kategori</h2></div><div class="card" id="reportCats"></div></div>
+        <div class="section"><div class="sec-head"><h2>Pengeluaran per kategori</h2></div><div class="card" id="reportCats"></div></div>
       </section>
     </main>
 
@@ -128,7 +125,7 @@
         <label for="txAmount">Nominal</label>
         <div class="amount-input"><span>Rp</span><input id="txAmount" inputmode="text" placeholder="0" autocomplete="off" aria-describedby="txAmountPreview"></div>
         <div class="presets" id="txPresets"><button type="button" class="mini-chip" data-action="preset" data-target="txAmount" data-value="5k">5rb</button><button type="button" class="mini-chip" data-action="preset" data-target="txAmount" data-value="10k">10rb</button><button type="button" class="mini-chip" data-action="preset" data-target="txAmount" data-value="20k">20rb</button><button type="button" class="mini-chip" data-action="preset" data-target="txAmount" data-value="50k">50rb</button><button type="button" class="mini-chip" data-action="preset" data-target="txAmount" data-value="100k">100rb</button></div>
-        <div class="amount-tools"><button type="button" class="mini-chip alt" data-action="suffix" data-target="txAmount" data-suffix="k">+ rb (k)</button><button type="button" class="mini-chip alt" data-action="suffix" data-target="txAmount" data-suffix="jt">+ juta (jt)</button><span class="preview" id="txAmountPreview">Contoh: 15 = Rp15.000, 1jt = Rp1.000.000</span></div>
+        <div class="amount-tools"><button type="button" class="mini-chip" data-action="suffix" data-target="txAmount" data-suffix="k">+ rb (k)</button><button type="button" class="mini-chip" data-action="suffix" data-target="txAmount" data-suffix="jt">+ juta (jt)</button><span class="preview" id="txAmountPreview">Contoh: 15 = Rp15.000, 1jt = Rp1.000.000</span></div>
         <small class="err" data-err="amount"></small>
       </div>
       <div class="field"><label for="txTitle">Nama transaksi</label><input id="txTitle" maxlength="45" placeholder="Contoh: Jajan kantin"><small class="err" data-err="title"></small></div>
@@ -151,7 +148,7 @@
       <div class="field">
         <label for="goalTarget">Target nominal</label>
         <div class="amount-input"><span>Rp</span><input id="goalTarget" inputmode="text" placeholder="0"></div>
-        <div class="amount-tools"><button type="button" class="mini-chip alt" data-action="suffix" data-target="goalTarget" data-suffix="k">+ rb (k)</button><button type="button" class="mini-chip alt" data-action="suffix" data-target="goalTarget" data-suffix="jt">+ juta (jt)</button><span class="preview" id="goalTargetPreview"></span></div>
+        <div class="amount-tools"><button type="button" class="mini-chip" data-action="suffix" data-target="goalTarget" data-suffix="k">+ rb (k)</button><button type="button" class="mini-chip" data-action="suffix" data-target="goalTarget" data-suffix="jt">+ juta (jt)</button><span class="preview" id="goalTargetPreview"></span></div>
         <small class="err" data-err="target"></small>
       </div>
       <div class="field">
@@ -176,7 +173,7 @@
         <label for="saveAmount">Nominal</label>
         <div class="amount-input"><span>Rp</span><input id="saveAmount" inputmode="text" placeholder="0"></div>
         <div class="presets"><button type="button" class="mini-chip" data-action="preset" data-target="saveAmount" data-value="10k">10rb</button><button type="button" class="mini-chip" data-action="preset" data-target="saveAmount" data-value="20k">20rb</button><button type="button" class="mini-chip" data-action="preset" data-target="saveAmount" data-value="50k">50rb</button><button type="button" class="mini-chip" data-action="preset" data-target="saveAmount" data-value="100k">100rb</button></div>
-        <div class="amount-tools"><span class="preview" id="saveAmountPreview"></span></div>
+        <div class="amount-tools"><button type="button" class="mini-chip" data-action="suffix" data-target="saveAmount" data-suffix="k">+ rb (k)</button><button type="button" class="mini-chip" data-action="suffix" data-target="saveAmount" data-suffix="jt">+ juta (jt)</button><span class="preview" id="saveAmountPreview"></span></div>
         <small class="err" data-err="amount"></small>
       </div>
       <label class="check"><input type="checkbox" id="saveDeduct" checked><span>Potong dari saldo <small id="saveBalanceHint"></small></span></label>
@@ -210,13 +207,6 @@
       <div class="sheet-grip"></div>
       <div class="sheet-head"><h3 id="profileTitle">Pengaturan</h3><button type="button" class="icon-btn" data-close="profileSheet" aria-label="Tutup" data-ic="close"></button></div>
       <div class="field"><label for="profileName">Nama panggilan</label><input id="profileName" maxlength="24" placeholder="Contoh: Hafiz"></div>
-      <div class="field"><label>Tampilan</label>
-        <div class="theme-switch" role="radiogroup" aria-label="Tema">
-          <label><input type="radio" name="theme" value="auto" checked><span data-ic="gauge"></span>Otomatis</label>
-          <label><input type="radio" name="theme" value="light"><span data-ic="sun"></span>Terang</label>
-          <label><input type="radio" name="theme" value="dark"><span data-ic="moon"></span>Gelap</label>
-        </div>
-      </div>
       <div class="settings-block">
         <div class="budget-cats-title">Cadangan data</div>
         <p class="muted-note">Data hanya tersimpan di perangkat ini. Simpan cadangan sebelum ganti HP atau hapus data aplikasi.</p>
